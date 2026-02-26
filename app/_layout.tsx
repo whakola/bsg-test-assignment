@@ -1,24 +1,23 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { CustomHeader } from "@/src/components/CustomHeader";
+import { ErrorBoundary } from "@/src/components/ErrorBoundary";
+import { MenuDrawer } from "@/src/components/MenuDrawer";
+import { useMenuStore } from "@/src/store/useMenuStore";
+import { Stack } from "expo-router";
+import React, { useEffect } from "react";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+const renderHeader = () => <CustomHeader />;
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const loadMenu = useMenuStore((s) => s.loadMenu);
+
+  useEffect(() => {
+    loadMenu();
+  }, [loadMenu]);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <ErrorBoundary>
+      <Stack screenOptions={{ header: renderHeader }} />
+      <MenuDrawer />
+    </ErrorBoundary>
   );
 }
